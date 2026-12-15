@@ -27,7 +27,7 @@ const TYPES: { id: ContentType; label: string; hint: string }[] = [
   { id: 'sms', label: 'SMS', hint: 'Mensagem de texto' },
   { id: 'phone', label: 'Telefone', hint: 'Ligação direta' },
   { id: 'whatsapp', label: 'WhatsApp', hint: 'Conversa direta' },
-  { id: 'geo', label: 'Localização', hint: 'Ponto no mapa' },
+  { id: 'geo', label: 'Localização', hint: 'Abre o ponto no Google Maps' },
   { id: 'event', label: 'Evento', hint: 'Adicionar ao calendário' },
   { id: 'pix', label: 'Pix', hint: 'Pagamento via Pix' },
   { id: 'bitcoin', label: 'Bitcoin', hint: 'Pagamento em BTC' },
@@ -432,11 +432,38 @@ export default function App() {
 
             {type === 'pix' && (
               <>
-                <Field label="Chave Pix" hint="CPF, CNPJ, e-mail, telefone ou chave aleatória">
+                <Field label="Tipo de chave">
+                  <select
+                    value={form.pixKeyType}
+                    onChange={(e) =>
+                      set('pixKeyType', e.target.value as ContentForm['pixKeyType'])
+                    }
+                  >
+                    <option value="email">E-mail</option>
+                    <option value="cpf">CPF</option>
+                    <option value="cnpj">CNPJ</option>
+                    <option value="phone">Telefone</option>
+                    <option value="random">Chave aleatória</option>
+                  </select>
+                </Field>
+                <Field
+                  label="Chave Pix"
+                  hint="Pode digitar com pontos, traços e parênteses, que o formato é ajustado sozinho."
+                >
                   <input
                     value={form.pixKey}
                     onChange={(e) => set('pixKey', e.target.value)}
-                    placeholder="chave@exemplo.com"
+                    placeholder={
+                      form.pixKeyType === 'email'
+                        ? 'chave@exemplo.com'
+                        : form.pixKeyType === 'cpf'
+                          ? '123.456.789-09'
+                          : form.pixKeyType === 'cnpj'
+                            ? '12.345.678/0001-90'
+                            : form.pixKeyType === 'phone'
+                              ? '(61) 99999-9999'
+                              : 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
+                    }
                   />
                 </Field>
                 <Field label="Nome do recebedor" hint="Máx. 25 caracteres">
@@ -626,4 +653,4 @@ export default function App() {
       </footer>
     </div>
   )
-    }
+}
