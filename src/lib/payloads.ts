@@ -42,6 +42,7 @@ export interface ContentForm {
   eventLocation: string
   eventDescription: string
   pixKey: string
+  pixKeyType: 'email' | 'cpf' | 'cnpj' | 'phone' | 'random'
   pixName: string
   pixCity: string
   pixAmount: string
@@ -79,6 +80,7 @@ export const emptyForm: ContentForm = {
   eventLocation: '',
   eventDescription: '',
   pixKey: '',
+  pixKeyType: 'email',
   pixName: '',
   pixCity: '',
   pixAmount: '',
@@ -89,7 +91,7 @@ export const emptyForm: ContentForm = {
 }
 
 function escapeWifi(value: string): string {
-  return value.replace(/([\\;,: "])/g, '\\$1')
+  return value.replace(/([\\;,"])/g, '\\$1')
 }
 
 function toIcalDate(value: string): string {
@@ -114,9 +116,22 @@ function emvField(id: string, value: string): string {
   return `${id}${String(value.length).padStart(2, '0')}${value}`
 }
 
+/** Normaliza a chave Pix conforme o tipo: tira pontos, traços e parênteses do CPF/CNPJ e põe o +55 no telefone. */
+export function normalizePixKey(raw: string, type: ContentForm['pixKeyType']): string {
+  const value = raw.trim()
+  if (!value) return ''
+  if (type === 'email' || type === 'random') return value
+  const digits = value.replace(/\D/g, '')
+  if (type === 'phone') {
+    if (value.startsWith('+')) return `+${digits}`
+    return `+55${digits}`
+  }
+  return digits // CPF (11 dígitos) ou CNPJ (14 dígitos)
+}
+
 /** Monta um payload Pix (BR Code EMV) válido. */
 export function buildPixPayload(form: ContentForm): string {
-  const key = form.pixKey.trim()
+  const key = normalizePixKey(form.pixKey, form.pixKeyType)
   const name = form.pixName.trim().slice(0, 25)
   const city = form.pixCity.trim().slice(0, 15)
   const txid = (form.pixTxid.trim() || '***').replace(/[^A-Za-z0-9]/g, '').slice(0, 25) || '***'
@@ -185,7 +200,7 @@ export function buildPayload(type: ContentType, f: ContentForm): string {
       return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`
     }
     case 'geo':
-      return `geo:${f.geoLat.trim()},${f.geoLon.trim()}`
+      return `https://www.google.com/maps/search/?api=1&query=${f.geoLat.trim()},${f.geoLon.trim()}`
     case 'event': {
       const lines = [
         'BEGIN:VEVENT',
