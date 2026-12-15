@@ -1,3 +1,7 @@
+* {
+  box-sizing: border-box;
+}
+
 .app {
   max-width: 1120px;
   margin: 0 auto;
@@ -369,5 +373,38 @@
   .logo-thumb {
     background: #111827;
     border-color: #4b5563;
+  }
+}
+
+/* Correção mobile: nada pode estourar a largura da tela. */
+.layout > *,
+.panel,
+.form > *,
+.field > *,
+.preview-box > *,
+.custom-grid > * {
+  min-width: 0;
+}
+
+.qr-canvas {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .app {
+    padding: 20px 12px 32px;
+  }
+
+  .panel {
+    padding: 16px 14px;
+  }
+
+  .preview-box {
+    min-height: 240px;
+    padding: 12px;
+  }
+
+  .header h1 {
+    font-size: 1.6rem;
   }
 }
