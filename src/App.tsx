@@ -56,7 +56,7 @@ export default function App() {
   const [form, setForm] = useState<ContentForm>(emptyForm)
   const [fgColor, setFgColor] = useState('#000000')
   const [bgColor, setBgColor] = useState('#ffffff')
-  const [size, setSize] = useState(512)
+  const [size, setSize] = useState(256
   const [level, setLevel] = useState<ErrorCorrectionLevel>('M')
   const [margin, setMargin] = useState(2)
   const [logo, setLogo] = useState<{ img: HTMLImageElement; dataUrl: string } | null>(null)
