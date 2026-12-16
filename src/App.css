@@ -408,3 +408,11 @@
     font-size: 1.6rem;
   }
 }
+.toolbox { margin-bottom:20px }
+.qrrow {display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.toolbox .panel {margin-top:12px}
+.qrtools {display:grid; gap:14px; max-height:65vh; overflow:auto}
+.entry {flex:1; min-width:110px; text-align:left; color:inherit; border:none; background:transparent; cursor:pointer; overflow-wrap:anywhere}
+.entry:hover {text-decoration:underline}
+.qrtools textarea {box-sizing:border-box; width:100%}
+.preview-panel > small {display:block; margin:10px 0}

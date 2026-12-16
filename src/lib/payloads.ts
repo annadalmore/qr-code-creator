@@ -34,6 +34,7 @@ export interface ContentForm {
   phoneNumber: string
   waNumber: string
   waMessage: string
+  geoAddress: string
   geoLat: string
   geoLon: string
   eventTitle: string
@@ -72,6 +73,7 @@ export const emptyForm: ContentForm = {
   phoneNumber: '',
   waNumber: '',
   waMessage: '',
+  geoAddress: '',
   geoLat: '',
   geoLon: '',
   eventTitle: '',
@@ -91,7 +93,7 @@ export const emptyForm: ContentForm = {
 }
 
 function escapeWifi(value: string): string {
-  return value.replace(/([\\;,"])/g, '\\$1')
+  return value.replace(/([\\;:,"])/g, '\\$1')
 }
 
 function toIcalDate(value: string): string {
@@ -158,6 +160,7 @@ export function buildPixPayload(form: ContentForm): string {
 }
 
 export function buildPayload(type: ContentType, f: ContentForm): string {
+  if (validationError(type, f)) return ''
   switch (type) {
     case 'url':
       return f.url.trim()
@@ -199,8 +202,10 @@ export function buildPayload(type: ContentType, f: ContentForm): string {
       const text = f.waMessage.trim()
       return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`
     }
-    case 'geo':
-      return `https://www.google.com/maps/search/?api=1&query=${f.geoLat.trim()},${f.geoLon.trim()}`
+    case 'geo': {
+      const query = f.geoAddress.trim() || [f.geoLat, f.geoLon].map(decimal).join(',')
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query)
+  }
     case 'event': {
       const lines = [
         'BEGIN:VEVENT',
@@ -238,4 +243,44 @@ export const MAX_BYTES: Record<string, number> = {
 
 export function byteLength(s: string): number {
   return new TextEncoder().encode(s).length
+}
+
+function decimal(value: string) {
+  return value.trim().replace(',', '.')
+}
+
+export function validationError(type: ContentType, f: ContentForm): string {
+  switch (type) {
+    case 'wifi':
+      if (!f.wifiSsid.trim() || byteLength(f.wifiSsid) > 32) return 'Informe o nome da rede (até 32 bytes).'
+      if (f.wifiSecurity !== 'nopass' && !f.wifiPassword) return 'Informe a senha ou escolha uma rede aberta.'
+      break
+    case 'geo': {
+      if (f.geoAddress.trim()) break
+  const valid = (s: string, max: number) => /^[+-]?\d+(\.\d+)?$/.test(decimal(s)) && Math.abs(Number(decimal(s))) <= max
+      if (!valid(f.geoLat, 90) || !valid(f.geoLon, 180)) return 'Digite um endereço ou informe latitude de -90 a 90 e longitude de -180 a 180.'
+      break
+    }
+    case 'url':
+      if (!/^https?:\/\//i.test(f.url.trim()) || !URL.canParse(f.url.trim())) return 'Informe um link completo com http:// ou https://.'
+      break
+    case 'pix': if (!f.pixKey.trim()) return 'Informe a chave Pix.'
+      break
+    case 'event':
+      if (!f.eventTitle.trim() || !f.eventStart) return 'Informe título e início do evento.'
+      if (f.eventEnd && f.eventEnd <= f.eventStart) return 'O fim deve ser depois do início.'
+      break
+    case 'vcard': if (!f.vcardName.trim()) return 'Informe o nome do contato.'
+      break
+    case 'email': if (!f.emailTo.trim()) return 'Informe o destinatário.'
+      break
+    case 'sms': if (!/\d/.test(f.smsNumber)) return 'Informe o número.'
+      break
+    case 'phone': if (!/\d/.test(f.phoneNumber)) return 'Informe o telefone.'
+      break
+    case 'whatsapp': if (!/\d/.test(f.waNumber)) return 'Informe o número com DDI.'
+      break
+  case 'bitcoin': if (!f.btcAddress.trim()) return 'Informe o endereço Bitcoin.'
+  }
+  return ''
 }

@@ -1,5 +1,8 @@
+import {Tools} from './Tools'
+import {restore,useLibrary} from './library'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  validationError,
   buildPayload,
   byteLength,
   emptyForm,
@@ -52,7 +55,25 @@ function Field({
 }
 
 export default function App() {
+const lib=useLibrary()
+const [saved,setSaved]=useState('')
   const [type, setType] = useState<ContentType>('url')
+  const [visible, setVisible] = useState(false)
+  const [locating, setLocating] = useState(false)
+  const [locationError, setLocationError] = useState('')
+  function locate() {
+    const fail = () => {
+      setLocating(false)
+  setLocationError('Localização indisponível. Digite o endereço ou as coordenadas.')
+    }
+    if (!navigator.geolocation) return fail()
+    setLocationError('')
+  setLocating(true)
+  navigator.geolocation.getCurrentPosition(({ coords }) => {
+      setForm(prev => ({ ...prev, geoAddress: '', geoLat: coords.latitude.toFixed(6), geoLon: coords.longitude.toFixed(6) }))
+  setLocating(false)
+    }, fail, { timeout: 10000, enableHighAccuracy: true })
+  }
   const [form, setForm] = useState<ContentForm>(emptyForm)
   const [fgColor, setFgColor] = useState('#000000')
   const [bgColor, setBgColor] = useState('#ffffff')
@@ -68,7 +89,7 @@ export default function App() {
   const set = <K extends keyof ContentForm>(key: K, value: ContentForm[K]) =>
     setForm((f) => ({ ...f, [key]: value }))
 
-  const payload = useMemo(() => buildPayload(type, form), [type, form])
+  const payload = useMemo(() => type === 'geo' && locating ? '' : buildPayload(type, form), [type, form, locating])
   const payloadBytes = useMemo(() => byteLength(payload), [payload])
   const maxBytes = MAX_BYTES[level]
   const tooBig = payload.trim().length > 0 && payloadBytes > maxBytes
@@ -80,18 +101,7 @@ export default function App() {
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
-    if (!payload.trim()) {
-      setQrError('')
-      const ctx = canvas.getContext('2d')
-      if (ctx) {
-        canvas.width = opts.size
-        canvas.height = opts.size
-        ctx.fillStyle = opts.bgColor
-        ctx.fillRect(0, 0, opts.size, opts.size)
-      }
-      return
-    }
+    if (!canvas || !payload.trim()) return
     let cancelled = false
     drawQrCanvas(canvas, payload, opts, logo?.img ?? null)
       .then(() => {
@@ -130,6 +140,7 @@ export default function App() {
     const canvas = canvasRef.current
     if (!canvas || !canExport) return
     downloadCanvasPng(canvas, 'qrcode.png')
+lib.remember(type,form,opts)
   }
 
   async function handleDownloadSvg() {
@@ -138,6 +149,7 @@ export default function App() {
     try {
       const svg = await generateSvg(payload, opts, logo?.dataUrl ?? null)
       downloadTextFile(svg, 'qrcode.svg', 'image/svg+xml')
+lib.remember(type,form,opts)
     } catch {
       setQrError('Não foi possível gerar o SVG.')
     } finally {
@@ -156,6 +168,9 @@ export default function App() {
           adicione um logo e baixe em PNG ou SVG.
         </p>
       </header>
+<Tools lib={lib} opts={opts} logo={logo?.img??null} load={({type,data,opts})=>{
+setType(type);setForm(restore(data));setLogo(null);setVisible(false);setFgColor(opts.fgColor);setBgColor(opts.bgColor);setSize(opts.size);setLevel(opts.errorCorrectionLevel);setMargin(opts.margin)
+}}/>
 
       <main className="layout">
         <section className="panel form-panel">
@@ -223,13 +238,21 @@ export default function App() {
                 {form.wifiSecurity !== 'nopass' && (
                   <Field label="Senha">
                     <input
-                      type="password"
+                    type={visible ? 'text' : 'password'}
+                    autoComplete="off"
                       value={form.wifiPassword}
                       onChange={(e) => set('wifiPassword', e.target.value)}
                       placeholder="Senha da rede"
                     />
                   </Field>
                 )}
+                {form.wifiSecurity !== 'nopass' && <>
+                  <label className="check">
+          <input type="checkbox" checked={visible} onChange={e => setVisible(e.target.checked)} />
+          Mostrar senha
+                  </label>
+                  <small>Quem tiver o QR Code poderá ler a senha da rede.</small>
+                </>}
                 <label className="check">
                   <input
                     type="checkbox"
@@ -370,8 +393,19 @@ export default function App() {
 
             {type === 'geo' && (
               <>
+                <Field label="Endereço ou nome do lugar" hint="Inclua a cidade para facilitar a busca">
+                  <input value={form.geoAddress} disabled={locating} placeholder="Av Paulista, 1578, São Paulo"
+     onChange={e => set('geoAddress', e.target.value)} />
+                </Field>
+                <button type="button" className="btn ghost" disabled={locating} onClick={locate}>
+  {locating ? 'Localizando…' : 'Usar minha localização'}
+                </button>
+                <small>O botão substitui o destino pela sua posição. Quem ler o QR verá o destino no Google Maps.</small>
+  {locationError && <p role="status">{locationError}</p>}
+  {form.geoAddress.trim() === '' && <>
                 <Field label="Latitude" hint="Ex.: -15.7801 (Brasília)">
                   <input
+                    disabled={locating}
                     inputMode="decimal"
                     value={form.geoLat}
                     onChange={(e) => set('geoLat', e.target.value)}
@@ -380,12 +414,15 @@ export default function App() {
                 </Field>
                 <Field label="Longitude" hint="Ex.: -47.9292 (Brasília)">
                   <input
+  disabled={locating}
                     inputMode="decimal"
                     value={form.geoLon}
                     onChange={(e) => set('geoLon', e.target.value)}
                     placeholder="-47.9292"
                   />
                 </Field>
+                </>}
+                {payload && !locating && <a href={payload} target="_blank" rel="noreferrer">Conferir no Google Maps</a>}
               </>
             )}
 
@@ -539,6 +576,7 @@ export default function App() {
               <div className="preview-empty">Preencha o formulário para gerar o QR Code.</div>
             )}
           </div>
+          {!payload && <p role="status">{validationError(type, form)}</p>}
           {qrError && <p className="error">{qrError}</p>}
           {tooBig && !qrError && (
             <p className="error">
@@ -623,6 +661,8 @@ export default function App() {
           {logoError && <p className="error">{logoError}</p>}
 
           <h2 className="section-title">Exportar</h2>
+<button className="btn ghost" disabled={!canExport} onClick={()=>{lib.remember(type,form,opts,true);setSaved(payload)}}>{saved===payload && payload?'★ Salvo':'☆ Salvar favorito'}</button>
+<small>Downloads individuais ficam no histórico local. Senhas de rede e logos não são salvos.</small>
           <div className="export-row">
             <button
               type="button"
