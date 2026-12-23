@@ -316,7 +316,7 @@
   font-size: 0.85rem;
 }
 
-@media (prefers-color-scheme: dark) {
+:root.dark {
   .app {
     color: #e5e7eb;
   }

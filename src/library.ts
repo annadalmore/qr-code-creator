@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { emptyForm, type ContentForm, type ContentType } from './lib/payloads'
 import type { QrOptions } from './lib/qr'
 
-const key = 'qr.library.v1'
+import { rows } from './db'
 type Item = {
   type: ContentType
   data: Partial<ContentForm>
@@ -10,27 +10,42 @@ type Item = {
   star: boolean
   title: string
 }
-function read(): Item[] {
-  try {
-    const items = JSON.parse(localStorage.getItem(key) || '[]')
-    return Array.isArray(items)
-      ? items.filter((x) => x?.data && x?.opts && typeof x.title === 'string')
-      : []
-  } catch {
-    return []
-  }
-}
 export function useLibrary() {
-  const [items, update] = useState(read)
-  const [notice, tell] = useState('')
-  function save(next: Item[]) {
-    update(next)
-    try {
-      localStorage.setItem(key, JSON.stringify(next))
-      tell('')
-    } catch {
-      tell('Armazenamento indisponível. Alterações válidas apenas nesta aba.')
+  const [items, update] = useState<Item[]>([])
+  const [notice, tell] = useState('Sincronizando…')
+  const loaded = useRef(false)
+  const queue = useRef(Promise.resolve())
+  useEffect(() => {
+    let active = true
+    rows()
+      .select('data')
+      .eq('kind', 'library')
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return
+        if (error) {
+          tell('Biblioteca indisponível. Reabra o gerador.')
+          return
+        }
+        update(JSON.parse(data?.data || '[]'))
+        loaded.current = true
+        tell('')
+      })
+    return () => {
+      active = false
     }
+  }, [])
+  function save(next: Item[]) {
+    if (!loaded.current) return
+    update(next)
+    queue.current = queue.current.then(async () => {
+      const { error } = await rows().upsert({
+        id: '00000000-0000-4000-8000-000000000001',
+        kind: 'library',
+        data: JSON.stringify(next),
+      })
+      tell(error ? 'Não foi possível sincronizar a biblioteca.' : '')
+    })
   }
   function remember(
     type: ContentType,

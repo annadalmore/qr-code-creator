@@ -1,0 +1,215 @@
+:root {
+  --bg: #f2f5f8;
+  --ink: #142942;
+  --paper: white;
+  --edge: #d8e0e9;
+  --accent: #00695e;
+  --wash: #e7f4f0;
+  color-scheme: light;
+  background: var(--bg);
+  color: var(--ink);
+}
+:root.dark {
+  --bg: #101927;
+  --ink: #e1ebf5;
+  --paper: #19273a;
+  --edge: #35465b;
+  --accent: #68e1c8;
+  --wash: #173e41;
+  color-scheme: dark;
+}
+.center {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 20px;
+  background: radial-gradient(ellipse at top left, var(--wash), var(--bg) 65%);
+}
+.center .box {
+  width: min(100%, 440px);
+  min-width: 0;
+}
+.shell {
+  display: grid;
+  grid-template-columns: 238px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.shell nav {
+  background: #10243b;
+  padding: 32px 16px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  letter-spacing: -0.7px;
+}
+.brand b {
+  background: #7de8c6;
+  color: #11293c;
+  padding: 5px 10px;
+  border-radius: 11px;
+}
+nav .brand {
+  margin: 0 10px 25px;
+}
+nav button,
+.box button,
+.cards button {
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  border: 0;
+  border-radius: 10px;
+  padding: 13px 16px;
+  cursor: pointer;
+}
+nav button {
+  background: transparent;
+  color: #d9e3ed;
+  text-align: left;
+}
+nav button:hover,
+nav .chosen {
+  background: #24405a;
+  color: #84f0d2;
+}
+nav hr {
+  border: 0;
+  border-top: 1px solid #36516b;
+  width: 100%;
+}
+.desk {
+  width: min(100%, 1080px);
+  min-width: 0;
+  margin: 0 auto;
+  padding: 44px 5%;
+}
+.box,
+.cards button {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  padding: clamp(18px, 3vw, 30px);
+  border-radius: 18px;
+  box-shadow: 0 6px 16px #0c263604;
+  margin-bottom: 16px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.stack,
+.stack label {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stack label {
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.stack label:has(input[type='checkbox']) {
+  display: block;
+}
+.box input:not([type='checkbox']),
+.box select,
+.box textarea {
+  width: 100%;
+  font: inherit;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+}
+.box button {
+  background: var(--accent);
+  color: var(--paper);
+}
+.box button.soft {
+  background: var(--wash);
+  color: var(--accent);
+}
+.box img {
+  max-width: 100%;
+}
+.box a,
+.eyebrow,
+.cards strong {
+  color: var(--accent);
+}
+.eyebrow {
+  letter-spacing: 2px;
+  font-weight: 700;
+  font-size: 11px;
+}
+.box h1,
+.box h2,
+.box p {
+  margin: 0;
+}
+.box h2,
+.desk > h2 {
+  font-size: 18px;
+}
+.box small {
+  line-height: 1.6;
+  opacity: 0.8;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.cards button {
+  text-align: left;
+  margin: 0;
+}
+.cards strong {
+  display: block;
+  font-size: 32px;
+  margin-top: 12px;
+}
+.cards button:hover {
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+@media (max-width: 780px) {
+  .shell {
+    display: block;
+  }
+  .shell nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 14px;
+    gap: 2px;
+  }
+  .shell nav .brand {
+    width: 100%;
+    margin: 0 0 10px;
+  }
+  .shell nav button {
+    padding: 9px;
+    font-size: 13px;
+  }
+  .shell nav hr {
+    display: none;
+  }
+  .desk {
+    padding: 25px 14px;
+  }
+}

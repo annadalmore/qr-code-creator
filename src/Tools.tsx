@@ -42,7 +42,7 @@ export function Tools({
           ) : (
             <div className="qrtools">
               <small>
-                Últimos 30 downloads individuais e favoritos neste navegador.
+                Últimos 30 downloads individuais e favoritos na sua conta.
                 Senhas de rede e logos ficam de fora.
               </small>
               {!list.length && (

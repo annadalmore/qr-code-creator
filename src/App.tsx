@@ -662,7 +662,7 @@ setType(type);setForm(restore(data));setLogo(null);setVisible(false);setFgColor(
 
           <h2 className="section-title">Exportar</h2>
 <button className="btn ghost" disabled={!canExport} onClick={()=>{lib.remember(type,form,opts,true);setSaved(payload)}}>{saved===payload && payload?'★ Salvo':'☆ Salvar favorito'}</button>
-<small>Downloads individuais ficam no histórico local. Senhas de rede e logos não são salvos.</small>
+<small>Downloads individuais ficam na sua conta. Senhas de rede e logos não são salvos.</small>
           <div className="export-row">
             <button
               type="button"
@@ -689,7 +689,7 @@ setType(type);setForm(restore(data));setLogo(null);setVisible(false);setFgColor(
       </main>
 
       <footer className="footer">
-        Tudo é processado no seu navegador. Nenhum dado sai do seu aparelho.
+        Os códigos são gerados no navegador. Histórico e favoritos sincronizam com sua conta.
       </footer>
     </div>
   )
