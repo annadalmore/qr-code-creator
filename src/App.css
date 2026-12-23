@@ -75,13 +75,13 @@
 }
 
 .tab:hover {
-  border-color: #2563eb;
-  color: #2563eb;
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .tab.active {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
 }
 
@@ -137,9 +137,9 @@
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
-  border-color: #2563eb;
+  border-color: var(--accent);
 }
 
 .field input[type='color'] {
@@ -258,8 +258,8 @@
 }
 
 .upload-btn:hover {
-  border-color: #2563eb;
-  color: #2563eb;
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .logo-thumb {
@@ -281,7 +281,7 @@
 }
 
 .btn.primary {
-  background: #2563eb;
+  background: var(--accent);
   color: #fff;
 }
 

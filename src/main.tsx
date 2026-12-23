@@ -4,8 +4,15 @@ import { db, unseal } from './db'
 import Dashboard from './Dashboard'
 import './index.css'
 import './portal.css'
+import '@fontsource-variable/manrope'
+import './studio.css'
+import { Install } from './Studio'
+import { ArrowRight, Eye, EyeOff } from 'lucide-react'
+if ('serviceWorker' in navigator && import.meta.env.PROD)
+  void navigator.serviceWorker.register('/sw.js').catch(() => {})
 
 function Login() {
+  const [visible, show] = useState(false)
   const [owner, set] = useState(false)
   const [reset, change] = useState(location.pathname === '/reset')
   const [info, tell] = useState('Verificando sessão…')
@@ -28,80 +35,107 @@ function Login() {
   }, [])
   if (owner && !reset) return <Dashboard />
   return (
-    <main className="center">
-      <form
-        className="box stack"
-        onSubmit={async (e) => {
-          e.preventDefault()
-          const form = new FormData(e.currentTarget)
-          const email = String(form.get('email')),
-            password = String(form.get('password'))
-          wait(true)
-          const forgot =
-            (e.nativeEvent as SubmitEvent).submitter?.id === 'forgot'
-          try {
-            if (reset && owner) {
-              const { error } = await db.auth.updateUser({ password })
-              if (error) throw error
-              history.replaceState(null, '', '/')
-              change(false)
-            } else if (forgot) {
-              const { error } = await db.auth.resetPasswordForEmail(email, {
-                redirectTo: location.origin + '/reset',
-              })
-              if (error) throw error
-              tell('Confira o e-mail e abra o link neste navegador.')
-            } else {
-              const { error } = await db.auth.signInWithPassword({
-                email,
-                password,
-              })
-              if (error) throw error
+    <main className="center sign">
+      <div className="authWrap">
+        <aside className="art">
+          <Brand />
+          <img src="/knot.png" alt="" />
+          <div>
+            Seu espaço.
+            <br />
+            <em>Suas ferramentas.</em>
+          </div>
+        </aside>
+        <form
+          className="box stack"
+          onSubmit={async (e) => {
+            e.preventDefault()
+            const form = new FormData(e.currentTarget)
+            const email = String(form.get('email')),
+              password = String(form.get('password'))
+            wait(true)
+            const forgot =
+              (e.nativeEvent as SubmitEvent).submitter?.id === 'forgot'
+            try {
+              if (reset && owner) {
+                const { error } = await db.auth.updateUser({ password })
+                if (error) throw error
+                history.replaceState(null, '', '/')
+                change(false)
+              } else if (forgot) {
+                const { error } = await db.auth.resetPasswordForEmail(email, {
+                  redirectTo: location.origin + '/reset',
+                })
+                if (error) throw error
+                tell('Confira o e-mail e abra o link neste navegador.')
+              } else {
+                const { error } = await db.auth.signInWithPassword({
+                  email,
+                  password,
+                })
+                if (error) throw error
+              }
+            } catch {
+              tell(
+                'Não foi possível concluir. Confira os dados e tente novamente.',
+              )
+            } finally {
+              wait(false)
             }
-          } catch {
-            tell(
-              'Não foi possível concluir. Confira os dados e tente novamente.',
-            )
-          } finally {
-            wait(false)
-          }
-        }}
-      >
-        <Brand />
-        <h1>{reset && owner ? 'Nova senha' : 'Área privada'}</h1>
-        {!(reset && owner) && (
-          <label>
-            E-mail
-            <input type="email" name="email" autoComplete="username" required />
+          }}
+        >
+          <Brand />
+          <small className="eyebrow">ÁREA PRIVADA</small>
+          <h1>{reset && owner ? 'Nova senha' : 'Boas-vindas'}</h1>
+          {!(reset && owner) && (
+            <label>
+              E-mail
+              <input
+                type="email"
+                name="email"
+                autoComplete="username"
+                required
+              />
+            </label>
+          )}
+          <label className="password">
+            Senha
+            <input
+              type={visible ? 'text' : 'password'}
+              name="password"
+              autoComplete={reset ? 'new-password' : 'current-password'}
+              required
+              minLength={reset ? 10 : 1}
+            />
+            <button
+              type="button"
+              className="eye"
+              aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'}
+              onClick={() => show(!visible)}
+            >
+              {visible ? <EyeOff /> : <Eye />}
+            </button>
           </label>
-        )}
-        <label>
-          Senha
-          <input
-            type="password"
-            name="password"
-            autoComplete={reset ? 'new-password' : 'current-password'}
-            required
-            minLength={reset ? 10 : 1}
-          />
-        </label>
-        <button disabled={busy}>
-          {reset && owner ? 'Salvar senha' : 'Entrar'}
-        </button>
-        {!reset && (
-          <button className="soft" id="forgot" formNoValidate disabled={busy}>
-            Esqueci a senha
+          <button disabled={busy}>
+            {reset && owner ? 'Salvar senha' : 'Entrar'}
+            <ArrowRight />
           </button>
-        )}
-        <p role="status">{info}</p>
-      </form>
+          {!reset && (
+            <button className="soft" id="forgot" formNoValidate disabled={busy}>
+              Esqueci a senha
+            </button>
+          )}
+          <p role="status">{info}</p>
+          <Install />
+        </form>
+      </div>
     </main>
   )
 }
 export function Brand() {
   return (
     <strong className="brand">
-      <b>A</b> Alvim Tools
+      <img src="/icon-192.png" width="38" height="38" alt="" /> Alvim Tools
     </strong>
   )
 }
@@ -156,6 +190,7 @@ function Public({ mode, id }: { mode: string; id: string }) {
     <main className="center">
       <div className="box stack">
         <Brand />
+        <small className="eyebrow">ÁREA PRIVADA</small>
         <h1>
           {secret
             ? 'Mensagem secreta'

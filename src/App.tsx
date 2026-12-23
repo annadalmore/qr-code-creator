@@ -164,8 +164,8 @@ lib.remember(type,form,opts)
       <header className="header">
         <h1>Criador de QR Code</h1>
         <p>
-          Gere QR Codes para links, Wi-Fi, Pix, contato e muito mais. Personalize as cores,
-          adicione um logo e baixe em PNG ou SVG.
+          Este código é estático e não registra acessos. Para acompanhar aberturas,
+          escolha QR dinâmico.
         </p>
       </header>
 <Tools lib={lib} opts={opts} logo={logo?.img??null} load={({type,data,opts})=>{
